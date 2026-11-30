@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>大脑 ↔ 控制框图 · 交互映射</title>
+<style>
+  body {
+    margin: 0; padding: 20px; background: #14161c;
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    display: flex; justify-content: center;
+  }
+  .stage {
+    background: #1e2128; border: 1px solid #2e323c; border-radius: 10px;
+    padding: 16px 20px; box-shadow: 0 4px 18px rgba(0,0,0,0.4);
+  }
+  svg { display: block; }
+  .title { font-size: 22px; font-weight: 700; fill: #e8eaed; }
+  .subtitle { font-size: 13px; fill: #9aa0aa; }
+  .coltitle { font-size: 13px; font-weight: 600; }
+  .boxlabel { font-size: 13px; font-weight: 600; fill: #e8eaed; }
+  .boxsub { font-size: 11px; fill: #9aa0aa; }
+  .sig { font-size: 12px; fill: #c8ccd4; font-style: italic; }
+  .brainlabel { font-size: 12px; font-weight: 600; fill: #d8dce4; }
+  .note { font-size: 12px; fill: #8a909c; }
+  .hint { font-size: 12.5px; fill: #6fb3e8; }
+  /* 框图部件默认态 */
+  .block { transition: all .2s; }
+  .block.dim { opacity: 0.35; }
+  .block.hl { filter: drop-shadow(0 0 6px currentColor); }
+  /* 脑区热区 */
+  .hotzone { cursor: pointer; }
+  .hotzone circle.dot { transition: r .15s; }
+  .hotzone:hover circle.dot { r: 10; }
+  .hotzone:hover .brainlabel { fill: #fff; font-size: 13px; }
+  /* 说明卡片 */
+  #desc {
+    margin-top: 10px; background: #252830; border: 1px solid #3a3f4a;
+    border-radius: 8px; padding: 12px 16px; min-height: 56px;
+    font-size: 13.5px; color: #c8ccd4; line-height: 1.6;
+  }
+  #desc b { color: #fff; }
+</style>
+</head>
+<body>
+<div class="stage">
+<svg width="1140" height="560" viewBox="0 0 1140 560">
+  <defs>
+    <marker id="aW" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#d0d4dc"/>
+    </marker>
+  </defs>
+
+  <text x="570" y="30" text-anchor="middle" class="title">大脑 = 反馈控制系统？</text>
+  <text x="570" y="52" text-anchor="middle" class="subtitle">把鼠标移到右侧脑区上，会高亮它对应左边框图的哪个部件</text>
+
+  <text x="290" y="86" text-anchor="middle" class="coltitle" fill="#6fb3e8">经典控制框图</text>
+  <text x="870" y="86" text-anchor="middle" class="coltitle" fill="#c77dff">人脑矢状面 · 悬停查看</text>
+
+  <!-- ================= 左：控制框图 ================= -->
+  <g id="blocks">
+    <!-- 给定值 -->
+    <g class="block" id="blk-setpoint">
+      <text x="40" y="255" class="boxlabel" fill="#f0c050">给定值</text>
+      <text x="40" y="271" class="sig">r(t)</text>
+    </g>
+    <line x1="86" y1="260" x2="128" y2="260" stroke="#d0d4dc" stroke-width="2" marker-end="url(#aW)"/>
+
+    <!-- 比较点 -->
+    <g class="block" id="blk-compare">
+      <circle cx="148" cy="260" r="16" fill="#252830" stroke="#c77dff" stroke-width="2"/>
+      <line x1="138" y1="250" x2="158" y2="270" stroke="#c77dff" stroke-width="1.4"/>
+      <line x1="138" y1="270" x2="158" y2="250" stroke="#c77dff" stroke-width="1.4"/>
+      <text x="128" y="248" class="note">+</text>
+      <text x="142" y="288" class="note">−</text>
+    </g>
+    <line x1="164" y1="260" x2="200" y2="260" stroke="#d0d4dc" stroke-width="2" marker-end="url(#aW)"/>
+
+    <!-- 控制器 -->
+    <g class="block" id="blk-controller">
+      <rect x="200" y="225" width="110" height="70" rx="4" fill="#1e2a38" stroke="#6fb3e8" stroke-width="2"/>
+      <text x="255" y="255" text-anchor="middle" class="boxlabel" fill="#6fb3e8">控制器</text>
+      <text x="255" y="273" text-anchor="middle" class="boxsub">分析计算/决策</text>
+    </g>
+    <line x1="310" y1="260" x2="345" y2="260" stroke="#d0d4dc" stroke-width="2" marker-end="url(#aW)"/>
+
+    <!-- 执行器 -->
+    <g class="block" id="blk-actuator">
+      <rect x="345" y="225" width="90" height="70" rx="4" fill="#1e2e24" stroke="#7dd8a0" stroke-width="2"/>
+      <text x="390" y="255" text-anchor="middle" class="boxlabel" fill="#7dd8a0">执行器</text>
+      <text x="390" y="273" text-anchor="middle" class="boxsub">功率放大</text>
+    </g>
+    <line x1="435" y1="260" x2="470" y2="260" stroke="#d0d4dc" stroke-width="2" marker-end="url(#aW)"/>
+
+    <!-- 受控对象 -->
+    <g class="block" id="blk-process">
+      <rect x="470" y="225" width="90" height="70" rx="4" fill="#26282e" stroke="#9aa0aa" stroke-width="2"/>
+      <text x="515" y="255" text-anchor="middle" class="boxlabel">受控对象</text>
+      <text x="515" y="273" text-anchor="middle" class="boxsub">被控过程</text>
+    </g>
+    <line x1="560" y1="260" x2="600" y2="260" stroke="#d0d4dc" stroke-width="2" marker-end="url(#aW)"/>
+    <text x="566" y="250" class="sig">c(t)</text>
+
+    <!-- 反馈测量变送 -->
+    <g class="block" id="blk-sensor">
+      <path d="M580,260 L580,420 148,420 148,278" fill="none" stroke="#5fd4d4" stroke-width="1.8" marker-end="url(#aW)"/>
+      <rect x="280" y="392" width="120" height="56" rx="4" fill="#1e2e2e" stroke="#5fd4d4" stroke-width="2"/>
+      <text x="340" y="417" text-anchor="middle" class="boxlabel" fill="#5fd4d4">测量变送</text>
+      <text x="340" y="435" text-anchor="middle" class="boxsub">传感器 b(t)</text>
+    </g>
+  </g>
+
+  <!-- 连线层（JS 动态画） -->
+  <g id="links"></g>
+
+  <!-- ================= 右：大脑轮廓 ================= -->
+  <path d="M700,280
+           C 690,180 780,120 900,120
+           C 1020,120 1110,180 1115,270
+           C 1118,330 1090,370 1040,380
+           C 1000,388 960,385 930,390
+           C 880,398 820,400 780,385
+           C 730,368 705,340 700,280 Z"
+        fill="#22252d" stroke="#4a4f5a" stroke-width="2"/>
+  <path d="M885,385 C 885,440 875,490 870,540 L 850,540 C 852,490 860,440 860,390 Z"
+        fill="#22252d" stroke="#4a4f5a" stroke-width="2"/>
+  <ellipse cx="1035" cy="430" rx="62" ry="42" fill="#2a2535" stroke="#5a4a7a" stroke-width="2"/>
+
+  <!-- ================= 脑区热区（JS 生成） ================= -->
+  <g id="brain-zones"></g>
+
+  <text x="570" y="540" text-anchor="middle" class="hint">💡 默认只显示地图；悬停右侧任意脑区圆点，才会亮起它和左侧框图部件的对应关系</text>
+</svg>
+
+<div id="desc">把鼠标移到右侧大脑的彩色圆点上……</div>
+</div>
+
+<script>
+// 框图部件锚点坐标（连线终点）
+const anchors = {
+  setpoint:  { x: 60,  y: 258 },
+  compare:   { x: 148, y: 260 },
+  controller:{ x: 255, y: 260 },
+  actuator:  { x: 390, y: 260 },
+  process:   { x: 515, y: 260 },
+  sensor:    { x: 340, y: 420 }
+};
+
+// 脑区数据：位置、对应框图部件、说明
+const zones = [
+  { name: "前额叶 PFC", x: 745, y: 200, color: "#6fb3e8",
+    targets: ["controller"],
+    desc: "<b>前额叶 PFC → 控制器</b>：维持长期目标、工作记忆、高级决策。它是「主控制器」，决定「要做什么」，再把指令下发给运动皮层。" },
+
+  { name: "M1 初级运动皮层", x: 880, y: 165, color: "#6fb3e8",
+    targets: ["controller"],
+    desc: "<b>M1 → 控制器（指令输出级）</b>：最终发出运动指令的皮层。注意它还不是执行器——它的轴突要一路扎到脊髓。" },
+
+  { name: "PMC / SMA", x: 815, y: 185, color: "#6fb3e8",
+    targets: ["controller"],
+    desc: "<b>前运动皮层 / 辅助运动区 → 控制器（计划级）</b>：负责运动序列编排、动作准备，在 M1 之前。" },
+
+  { name: "小脑", x: 1035, y: 430, color: "#c77dff",
+    targets: ["compare", "controller"],
+    desc: "<b>小脑 → 比较点 + 前馈控制器</b>：它拿到运动指令副本(efference copy)，和实际感觉反馈比较算预测误差；同时维护「内部模型」做前馈预判——接飞球、写字不抖靠的就是它。" },
+
+  { name: "ACC 前扣带回", x: 855, y: 260, color: "#c77dff",
+    targets: ["compare"],
+    desc: "<b>ACC → 比较点（元监测）</b>：冲突监测、错误检测。你手刚伸出去就发现拿错杯子了，那种「哎呀」信号就是它发的。" },
+
+  { name: "基底神经节", x: 820, y: 310, color: "#c77dff",
+    targets: ["compare"],
+    desc: "<b>基底神经节 → 框图里没有的元件（选择开关）</b>：不做连续控制量，而是从一堆可能动作里「放行」一个给丘脑→皮层。这是仲裁器，不是控制器。" },
+
+  { name: "丘脑", x: 905, y: 315, color: "#5fd4d4",
+    targets: ["sensor"],
+    desc: "<b>丘脑 → 测量变送（中继站）</b>：除嗅觉外所有感觉信号都要经丘脑中转，再投到初级皮层。相当于传感器的信号调理/中继模块。" },
+
+  { name: "下丘脑", x: 880, y: 355, color: "#f0c050",
+    targets: ["setpoint"],
+    desc: "<b>下丘脑 → 给定值 set point（底层）</b>：体温 37°C、血糖、渗透压、渴——这是最原始的硬件级给定值，偏离了直接触发反射。" },
+
+  { name: "边缘系统 / VTA", x: 790, y: 355, color: "#f0c050",
+    targets: ["setpoint"],
+    desc: "<b>边缘系统 + VTA 多巴胺 → 给定值（动机层）</b>：「我想吃甜的」「这件事有奖励」——提供驱动力，调制下层 set point。" },
+
+  { name: "脊髓前角 → 肌肉", x: 860, y: 500, color: "#7dd8a0",
+    targets: ["actuator"],
+    desc: "<b>脊髓前角运动神经元 → 执行器</b>：真正直接驱动肌肉的「伺服驱动器」，骨骼肌是「电机」。M1 不是执行器，它只是下命令的。" },
+
+  { name: "身体 / 环境", x: 950, y: 510, color: "#9aa0aa",
+    targets: ["process"],
+    desc: "<b>身体（骨、关节、肌肉）+ 外部环境 → 受控对象</b>：被控制的物理过程本身。" }
+];
+
+const svg = document.querySelector('svg');
+const NS = 'http://www.w3.org/2000/svg';
+const brainG = document.getElementById('brain-zones');
+const linksG = document.getElementById('links');
+const descEl = document.getElementById('desc');
+const blocks = document.querySelectorAll('.block');
+
+// 生成脑区热区
+zones.forEach((z, i) => {
+  const g = document.createElementNS(NS, 'g');
+  g.setAttribute('class', 'hotzone');
+  g.setAttribute('data-i', i);
+
+  // 透明大一点的感应圈
+  const hit = document.createElementNS(NS, 'circle');
+  hit.setAttribute('cx', z.x); hit.setAttribute('cy', z.y);
+  hit.setAttribute('r', 22); hit.setAttribute('fill', 'transparent');
+  g.appendChild(hit);
+
+  // 彩色圆点
+  const dot = document.createElementNS(NS, 'circle');
+  dot.setAttribute('cx', z.x); dot.setAttribute('cy', z.y);
+  dot.setAttribute('r', 6); dot.setAttribute('fill', z.color);
+  dot.setAttribute('stroke', '#14161c'); dot.setAttribute('stroke-width', 2);
+  dot.setAttribute('class', 'dot');
+  g.appendChild(dot);
+
+  // 标签
+  const lbl = document.createElementNS(NS, 'text');
+  lbl.setAttribute('x', z.x); lbl.setAttribute('y', z.y - 12);
+  lbl.setAttribute('text-anchor', 'middle');
+  lbl.setAttribute('class', 'brainlabel');
+  lbl.setAttribute('fill', z.color);
+  lbl.textContent = z.name;
+  g.appendChild(lbl);
+
+  g.addEventListener('mouseenter', () => onHover(i));
+  g.addEventListener('mouseleave', onLeave);
+  brainG.appendChild(g);
+});
+
+function onHover(i) {
+  const z = zones[i];
+  // 清旧连线
+  linksG.innerHTML = '';
+  // 高亮目标框图部件，其他变暗
+  blocks.forEach(b => b.classList.add('dim'));
+  z.targets.forEach(t => {
+    const el = document.getElementById('blk-' + t);
+    if (el) { el.classList.remove('dim'); el.classList.add('hl'); }
+  });
+  // 画连线：从脑区到每个目标部件
+  z.targets.forEach(t => {
+    const a = anchors[t];
+    const path = document.createElementNS(NS, 'path');
+    const mx = (z.x + a.x) / 2;
+    path.setAttribute('d', `M ${z.x} ${z.y} C ${mx} ${z.y}, ${mx} ${a.y}, ${a.x} ${a.y}`);
+    path.setAttribute('stroke', z.color);
+    path.setAttribute('stroke-width', 2.2);
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke-dasharray', '6 4');
+    path.setAttribute('opacity', '0.9');
+    linksG.appendChild(path);
+  });
+  descEl.innerHTML = z.desc;
+}
+
+function onLeave() {
+  linksG.innerHTML = '';
+  blocks.forEach(b => { b.classList.remove('dim'); b.classList.remove('hl'); });
+  descEl.innerHTML = '把鼠标移到右侧大脑的彩色圆点上……';
+}
+</script>
+</body>
+</html>
